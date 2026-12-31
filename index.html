@@ -1,0 +1,394 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>ASCENDED — Google Maps Top 3 & Local Visibility Agency</title>
+    <meta name="description" content="Three spots capture the city. ASCENDED helps established local businesses across India compete for Google Maps Top 3 positions.">
+    
+    <!-- Open Graph / Social -->
+    <meta property="og:title" content="ASCENDED — Google Maps Top 3 & Local Visibility">
+    <meta property="og:description" content="When people search Google for a service in your city, the businesses appearing in the Top 3 Maps results get a major visibility advantage.">
+    <meta property="og:type" content="website">
+
+    <!-- Inline SVG Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230B0D10'/><rect x='7' y='16' width='4' height='10' rx='1' fill='%233B82F6' opacity='0.5'/><rect x='14' y='8' width='4' height='18' rx='1' fill='%232563EB'/><rect x='21' y='13' width='4' height='13' rx='1' fill='%233B82F6' opacity='0.75'/></svg>">
+
+    <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0B0D10',
+                        surface: '#13161B',
+                        elevated: '#191D24',
+                        ink: '#F3F4F6',
+                        muted: '#9CA3AF',
+                        cobalt: '#2563EB',
+                        electric: '#3B82F6',
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      "name": "ASCENDED",
+      "description": "Local SEO agency helping established local businesses across India compete for Google Maps Top 3 visibility.",
+      "areaServed": "India",
+      "serviceType": "Local Search Engine Optimization"
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg-obsidian: #0B0D10;
+            --bg-surface: #13161B;
+            --bg-elevated: #191D24;
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --accent-cobalt: #2563EB;
+            --accent-electric: #3B82F6;
+        }
+
+        html, body {
+            background-color: var(--bg-obsidian);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Fixed 3D Architectural Canvas */
+        #city-canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #city-canvas-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Subtle vignette so text remains effortlessly legible over 3D terrain */
+        .canvas-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(circle at 65% 45%, rgba(11, 13, 16, 0.15) 0%, rgba(11, 13, 16, 0.78) 70%, rgba(11, 13, 16, 0.94) 100%);
+        }
+
+        @media (max-width: 768px) {
+            .canvas-vignette {
+                background: linear-gradient(180deg, rgba(11, 13, 16, 0.75) 0%, rgba(11, 13, 16, 0.55) 45%, rgba(11, 13, 16, 0.92) 100%);
+            }
+        }
+
+        /* Main Story Layer */
+        main {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Architectural Panel Styling (Refined, grounded, non-generic) */
+        .arch-panel {
+            background: rgba(19, 22, 27, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .arch-surface {
+            background: #13161B;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* Custom Range Slider for Section 03 */
+        input[type="range"].rank-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #191D24;
+            border-radius: 999px;
+            outline: none;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input[type="range"].rank-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #3B82F6;
+            cursor: pointer;
+            border: 3px solid #F3F4F6;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].rank-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        input[type="range"].rank-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #3B82F6;
+            cursor: pointer;
+            border: 3px solid #F3F4F6;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+        }
+
+        /* Scroll Reveal Utility */
+        .reveal-stage {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-stage.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-stage {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        /* Accordion Smoothness */
+        .faq-answer {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.32s ease;
+        }
+        .faq-item[data-open="true"] .faq-answer {
+            grid-template-rows: 1fr;
+        }
+        .faq-answer-inner {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="selection:bg-cobalt selection:text-white">
+
+    <!-- 3D Architectural City Canvas -->
+    <div id="city-canvas-container" aria-hidden="true"></div>
+    <div class="canvas-vignette" aria-hidden="true"></div>
+
+    <!-- WebGL Fallback Banner (Hidden unless WebGL fails) -->
+    <div id="webgl-fallback" class="hidden fixed inset-0 z-0 bg-obsidian flex items-center justify-center p-6" aria-hidden="true">
+        <div class="w-full max-w-4xl h-96 rounded-2xl border border-white/10 bg-gradient-to-b from-surface to-obsidian flex items-end justify-center gap-6 p-8 opacity-40">
+            <div class="w-16 h-24 bg-elevated rounded-t-lg"></div>
+            <div class="w-20 h-56 bg-cobalt/40 border-t-2 border-electric rounded-t-lg"></div>
+            <div class="w-20 h-64 bg-cobalt/60 border-t-2 border-electric rounded-t-lg"></div>
+            <div class="w-20 h-48 bg-cobalt/40 border-t-2 border-electric rounded-t-lg"></div>
+            <div class="w-16 h-20 bg-elevated rounded-t-lg"></div>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-40 border-b border-white/[0.06] bg-obsidian/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Brand Mark -->
+            <a href="#summit" class="flex items-center gap-3 group focus:outline-none">
+                <span class="flex items-end gap-1 h-5" aria-hidden="true">
+                    <span class="w-1 h-2.5 bg-electric/50 rounded-xs transition-all group-hover:h-3"></span>
+                    <span class="w-1 h-5 bg-electric rounded-xs transition-all group-hover:h-5"></span>
+                    <span class="w-1 h-3.5 bg-electric/80 rounded-xs transition-all group-hover:h-4"></span>
+                </span>
+                <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-ink">ASCENDED</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-8 text-sm text-muted" aria-label="Primary Navigation">
+                <a href="#shadow-zone" class="hover:text-ink transition-colors">Why Top 3 Matters</a>
+                <a href="#visibility-shift" class="hover:text-ink transition-colors">Visibility Shift</a>
+                <a href="#proof" class="hover:text-ink transition-colors">Evidence</a>
+                <a href="#process" class="hover:text-ink transition-colors">How It Works</a>
+                <a href="#questions" class="hover:text-ink transition-colors">Questions</a>
+            </nav>
+
+            <!-- Header CTA + Mobile Menu Button -->
+            <div class="flex items-center gap-3">
+                <a href="#claim" class="inline-flex items-center justify-center px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-lg bg-cobalt hover:bg-electric text-white font-medium text-xs sm:text-sm transition-colors shadow-lg shadow-cobalt/20">
+                    Get Free Video Check
+                </a>
+                <button id="mobile-menu-btn" type="button" class="md:hidden p-2.5 rounded-lg bg-surface border border-white/10 text-ink hover:bg-elevated focus:outline-none" aria-label="Toggle Menu" aria-expanded="false">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path id="menu-icon-open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path id="menu-icon-close" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-surface border-b border-white/10 px-6 py-6 space-y-4">
+            <a href="#shadow-zone" class="block py-2 text-base text-muted hover:text-ink mobile-nav-link">Why Top 3 Matters</a>
+            <a href="#visibility-shift" class="block py-2 text-base text-muted hover:text-ink mobile-nav-link">Visibility Shift</a>
+            <a href="#proof" class="block py-2 text-base text-muted hover:text-ink mobile-nav-link">Evidence</a>
+            <a href="#process" class="block py-2 text-base text-muted hover:text-ink mobile-nav-link">How It Works</a>
+            <a href="#questions" class="block py-2 text-base text-muted hover:text-ink mobile-nav-link">Common Questions</a>
+            <div class="pt-2 border-t border-white/10">
+                <a href="#claim" class="block w-full text-center py-3.5 rounded-xl bg-cobalt text-white font-medium text-sm mobile-nav-link">
+                    Get My Free 5-Minute Video Check
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Subtle Elevation Progress Indicator (Desktop Side Rail) -->
+    <aside class="hidden xl:flex fixed right-8 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3 pointer-events-none" aria-hidden="true">
+        <div class="font-mono text-[11px] text-muted tracking-wider uppercase" id="stage-indicator">01 / TOP 3</div>
+        <div class="w-1 h-32 bg-white/10 rounded-full overflow-hidden">
+            <div id="scroll-progress-bar" class="w-full bg-electric transition-all duration-150" style="height: 12.5%;"></div>
+        </div>
+    </aside>
+
+    <!-- MAIN STORYTELLING JOURNEY -->
+    <main>
+
+        <!-- =====================================================================
+             SECTION 01 — THE SUMMIT
+        ====================================================================== -->
+        <section id="summit" data-stage="0" data-label="01 / TOP 3" class="min-h-screen flex items-center pt-24 pb-16 sm:pt-28 sm:pb-24 px-5 sm:px-8">
+            <div class="max-w-7xl mx-auto w-full">
+                <div class="max-w-2xl">
+                    <!-- Top 3 Visual Legend Pill -->
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/10 mb-6 sm:mb-8">
+                        <span class="w-2 h-2 rounded-full bg-electric"></span>
+                        <span class="text-xs font-medium text-muted tracking-wide">Google Maps Local Visibility</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-ink leading-[1.08] mb-6">
+                        THREE SPOTS CAPTURE THE CITY. THE REST SHARE THE SCRAPS.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl mb-8 sm:mb-10">
+                        When people search Google for a service in your city, the businesses appearing in the Top 3 Maps results get a major visibility advantage. ASCENDED helps your business compete for those positions.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8">
+                        <a href="#claim" class="inline-flex items-center justify-center px-7 py-4 rounded-xl bg-cobalt hover:bg-electric text-white font-semibold text-base transition-all shadow-xl shadow-cobalt/25">
+                            Get My Free 5-Minute Video Check
+                        </a>
+                        <a href="#proof" class="inline-flex items-center justify-center px-6 py-4 rounded-xl bg-surface/90 hover:bg-elevated border border-white/10 text-ink font-medium text-base transition-colors">
+                            See Real Client Results
+                        </a>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-muted/90 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-electric shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Built for established local businesses across India.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 02 — THE SHADOW ZONE
+        ====================================================================== -->
+        <section id="shadow-zone" data-stage="1" data-label="02 / SHADOW ZONE" class="min-h-[85vh] flex items-center py-20 sm:py-28 px-5 sm:px-8">
+            <div class="max-w-7xl mx-auto w-full flex justify-start lg:justify-end">
+                <div class="arch-panel rounded-2xl p-7 sm:p-10 lg:p-12 max-w-xl reveal-stage">
+                    <div class="font-mono text-xs text-electric uppercase tracking-wider mb-4">Below The Top 3</div>
+
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-ink leading-[1.15] mb-5">
+                        BEING GREAT AT WHAT YOU DO MEANS NOTHING IF BUYERS NEVER SEE YOUR DOOR.
+                    </h2>
+
+                    <p class="text-base text-muted leading-relaxed mb-8">
+                        People nearby are searching for the services you provide. But when your business appears below the Top 3, many potential customers may choose another business before they ever discover yours.
+                    </p>
+
+                    <!-- Simple Visual Contrast Bar (Top 3 vs Ranked #4+) -->
+                    <div class="space-y-3 pt-6 border-t border-white/10">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-ink font-medium">Top 3 Map Positions</span>
+                            <span class="text-electric font-mono">Seen Immediately on Search</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-elevated overflow-hidden">
+                            <div class="h-full w-4/5 bg-electric rounded-full"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-2">
+                            <span class="text-muted">Ranked #4 and Below</span>
+                            <span class="text-muted font-mono">Hidden Behind Extra Clicks</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-elevated overflow-hidden">
+                            <div class="h-full w-1/5 bg-white/20 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 03 — THE ALTITUDE SHIFT (Interactive Demonstration)
+        ====================================================================== -->
+        <section id="visibility-shift" data-stage="2" data-label="03 / MOVE UPWARD" class="min-h-[90vh] flex items-center py-20 sm:py-28 px-5 sm:px-8">
+            <div class="max-w-7xl mx-auto w-full">
+                <div class="arch-panel rounded-2xl p-7 sm:p-10 lg:p-12 max-w-2xl reveal-stage">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-cobalt/15 border border-cobalt/30 text-electric text-xs font-medium mb-5">
+                        Interactive Demonstration
+                    </div>
+
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-ink leading-[1.15] mb-4">
+                        WHAT CHANGES WHEN YOU MOVE INTO THE TOP 3.
+                    </h2>
+
+                    <p class="text-base text-muted leading-relaxed mb-8">
+                        When your business becomes more visible, more potential customers can discover it, view your details, call you, and ask for directions.
+                    </p>
+
+                    <!-- Interactive Rank Slider Control -->
+                    <div class="bg-obsidian/90 border border-white/10 rounded-xl p-5 sm:p-6 mb-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <label for="rank-slider" class="text-sm font-medium text-ink">
+                                Slide to move your business upward:
+                            </label>
+                            <span id="rank-badge" class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-white/10 text-muted transition-colors">
+                                Position #12 — Low Visibility
+                            </span>
